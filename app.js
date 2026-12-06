@@ -14,7 +14,7 @@ const GRIS = "#8e9bd6";
 // ---------- sprites en pixels ----------
 
 // Rob : une roue qui roule, avec son visage à l'intérieur.
-const ROUE_R = 21;            // rayon de la roue (unités du repère complet)
+const ROUE_R = 24;            // rayon de la roue (unités du repère complet)
 const COULEURS_JETS = ["#38e8ff", "#ff3ea5", "#ffd23f", "#c9d3f2"];
 
 // Un cristal : C = couleur, D = couleur sombre, W = reflet.
@@ -185,36 +185,53 @@ function dessinerBase() {
 
 // ---------- Rob ----------
 
-// Dessine Rob centré sur (0, 0) et renvoie le groupe des crampons (celui qui tourne).
-function dessinRoue(parent) {
-  creer("circle", { cx: 0, cy: 0, r: ROUE_R, fill: NUIT }, parent);
-  creer("circle", { cx: 0, cy: 0, r: ROUE_R - 2.5, fill: "#3a4590" }, parent);
-  const crampons = creer("g", {}, parent);
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * 2 * Math.PI;
-    creer("rect", {
-      x: Math.cos(a) * (ROUE_R - 4.5) - 2.5,
-      y: Math.sin(a) * (ROUE_R - 4.5) - 2.5,
-      width: 5, height: 5, fill: "#c9d3f2",
-      transform: `rotate(${(a * 180) / Math.PI} ${Math.cos(a) * (ROUE_R - 4.5)} ${Math.sin(a) * (ROUE_R - 4.5)})`,
-    }, crampons);
+// Rob en pixel art : une roue de 16 × 16 pixels, avec son visage au milieu.
+// 4 images : les crampons se décalent d'une image à l'autre, ce qui donne l'effet de roulement.
+const PIX = 3;                 // taille d'un pixel de Rob
+const TAILLE_ROUE = 16;
+const COULEURS_ROUE = { K: NUIT, P: "#3a4590", T: "#c9d3f2", C: "#38e8ff", R: "#ff3ea5", W: "#ffffff" };
+
+function imageRoue(phase) {
+  const lignes = [];
+  const c = TAILLE_ROUE / 2;
+  for (let j = 0; j < TAILLE_ROUE; j++) {
+    let ligne = "";
+    for (let i = 0; i < TAILLE_ROUE; i++) {
+      const dx = i + 0.5 - c;
+      const dy = j + 0.5 - c;
+      const d = Math.hypot(dx, dy);
+      if (d > 7.9) { ligne += "."; continue; }
+      if (d > 5.4) {
+        // pneu : 8 crampons clairs qui avancent avec la phase
+        const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 360;
+        ligne += Math.floor((angle + phase * 22.5) / 45) % 2 === 0 ? "T" : "P";
+        continue;
+      }
+      ligne += d > 4.4 ? "K" : "C";
+    }
+    lignes.push(ligne.split(""));
   }
-  // le visage, toujours droit
-  creer("circle", { cx: 0, cy: 0, r: ROUE_R - 8, fill: "#38e8ff", stroke: NUIT, "stroke-width": 2.5 }, parent);
-  const visage = creer("g", { class: "pixels" }, parent);
-  for (const s of [-1, 1]) {
-    creer("rect", { x: s === -1 ? -7 : 3, y: -6, width: 4, height: 6, fill: NUIT }, visage);
-    creer("rect", { x: s === -1 ? -6 : 4, y: -5, width: 1.5, height: 1.5, fill: "#ffffff" }, visage);
-  }
-  creer("rect", { x: -4, y: 3, width: 8, height: 2.5, fill: NUIT }, visage);
-  creer("rect", { x: -9, y: 1, width: 3, height: 2, fill: "#ff3ea5" }, visage);
-  creer("rect", { x: 6, y: 1, width: 3, height: 2, fill: "#ff3ea5" }, visage);
-  return crampons;
+  // visage (symétrique)
+  for (const [x, y] of [[6, 6], [6, 7], [9, 6], [9, 7], [7, 9], [8, 9]]) lignes[y][x] = "K";
+  lignes[5][6] = "W"; lignes[5][9] = "W";
+  lignes[8][5] = "R"; lignes[8][10] = "R";
+  return lignes.map((l) => l.join(""));
+}
+
+const IMAGES_ROUE = [0, 1, 2, 3].map(imageRoue);
+
+// Dessine Rob centré sur (0, 0) et renvoie ses 4 images (une seule visible à la fois).
+function dessinRoue(parent, p = PIX) {
+  return IMAGES_ROUE.map((image, k) => {
+    const g = dessinerSprite(parent, image, COULEURS_ROUE, p);
+    if (k > 0) g.classList.add("cache");
+    return g;
+  });
 }
 
 function dessinerRobot() {
   el.robot.replaceChildren();
-  creer("rect", { x: -16, y: ROUE_R + 1, width: 32, height: 4, fill: "rgba(0,0,0,0.4)", class: "pixels" }, el.robot);
+  creer("rect", { x: -18, y: ROUE_R, width: 36, height: 3, fill: "rgba(0,0,0,0.45)", class: "pixels" }, el.robot);
   const corps = creer("g", { id: "robot-corps" }, el.robot);
   el.crampons = dessinRoue(corps);
   // Le cristal transporté, au-dessus de la roue.
@@ -222,8 +239,8 @@ function dessinerRobot() {
   placerRobot(0, 0);
 
   el.logo.replaceChildren();
-  dessinRoue(el.logo);
-  el.logo.setAttribute("viewBox", `${-ROUE_R - 1} ${-ROUE_R - 1} ${2 * ROUE_R + 2} ${2 * ROUE_R + 2}`);
+  dessinRoue(el.logo, 1);
+  el.logo.setAttribute("viewBox", "-8 -8 16 16");
 }
 
 let angleRoue = 0;
@@ -235,8 +252,9 @@ function placerRobot(x, y, roule = false) {
   const sy = versEcranY(y);
   if (roule && dernierePosition) {
     const d = (sx - dernierePosition.sx) + (sy - dernierePosition.sy);
-    angleRoue += (d / (ROUE_R - 4.5)) * (180 / Math.PI);
-    el.crampons.setAttribute("transform", `rotate(${angleRoue})`);
+    angleRoue += (d / ROUE_R) * (180 / Math.PI);
+    const image = ((Math.floor(angleRoue / 22.5) % 4) + 4) % 4;
+    el.crampons.forEach((g, k) => g.classList.toggle("cache", k !== image));
   }
   dernierePosition = { sx, sy };
   el.robot.setAttribute("transform", `translate(${sx} ${sy})`);
@@ -259,8 +277,8 @@ function lancerJets(sx, sy, dirX, dirY, n) {
     }, el.particules);
     jets.push({
       noeud, taille,
-      x: sx - dirX * (ROUE_R - 4) + (dirY !== 0 ? (Math.random() - 0.5) * 16 : 0),
-      y: sy - dirY * (ROUE_R - 4) + (dirX !== 0 ? ROUE_R - 4 : 0),
+      x: sx - dirX * (ROUE_R - 6) + (dirY !== 0 ? (Math.random() - 0.5) * 16 : 0),
+      y: sy - dirY * (ROUE_R - 6) + (dirX !== 0 ? ROUE_R - 4 : 0),
       vx: -dirX * vitesse + (dirY !== 0 ? ecart : ecart * 0.3),
       vy: -dirY * vitesse + (dirX !== 0 ? -40 - Math.random() * 60 : ecart * 0.3),
       vie: 0, duree: 400 + Math.random() * 350,
