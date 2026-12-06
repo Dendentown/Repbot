@@ -16,7 +16,8 @@ L'application ne dit jamais ce que représentent les deux nombres : c'est aux é
    - S'il tombe sur un joyau, il le prend et le ramène à la base : la ligne se colore.
    - Sinon : « Réessaye ! », il revient à la base les mains vides et **le jeu s'arrête** :
      le message et le trajet raté restent affichés pour qu'on puisse en discuter avant de corriger.
-5. Quand tous les joyaux sont à la base : « Bravo ! ».
+5. Quand tous les joyaux sont à la base : « Bravo ! », l'écran du repère passe au vert et des paillettes scintillent.
+   En cas d'erreur, l'écran passe au rouge et Rob fait une petite mine triste.
 
 Appuyer de nouveau sur **Go** remet les joyaux en place et rejoue toutes les lignes.
 Les boutons + / − / ⌂ (ou la molette) zooment sur le repère ; on peut faire glisser la vue quand elle est zoomée.

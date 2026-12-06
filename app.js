@@ -200,9 +200,10 @@ function dessinerBase() {
 // 4 images : les crampons se décalent d'une image à l'autre, ce qui donne l'effet de roulement.
 const PIX = 3;                 // taille d'un pixel de Rob
 const TAILLE_ROUE = 16;
-const COULEURS_ROUE = { K: NUIT, P: "#3a4590", T: "#c9d3f2", C: "#38e8ff", R: "#ff3ea5", W: "#ffffff" };
+const COULEURS_ROUE = { K: NUIT, P: "#3a4590", T: "#c9d3f2", C: "#38e8ff", R: "#ff3ea5", W: "#ffffff", L: "#2f6dff" };
 
-function imageRoue(phase) {
+// humeur : "content" (sourire) ou "triste" (bouche à l'envers et larmes).
+function imageRoue(phase, humeur = "content") {
   const lignes = [];
   const c = TAILLE_ROUE / 2;
   for (let j = 0; j < TAILLE_ROUE; j++) {
@@ -223,21 +224,49 @@ function imageRoue(phase) {
     lignes.push(ligne.split(""));
   }
   // visage (symétrique)
-  for (const [x, y] of [[6, 6], [6, 7], [9, 6], [9, 7], [7, 9], [8, 9]]) lignes[y][x] = "K";
-  lignes[5][6] = "W"; lignes[5][9] = "W";
-  lignes[8][5] = "R"; lignes[8][10] = "R";
+  for (const [x, y] of [[6, 6], [6, 7], [9, 6], [9, 7]]) lignes[y][x] = "K";
+  if (humeur === "triste") {
+    for (const [x, y] of [[7, 9], [8, 9], [6, 10], [9, 10]]) lignes[y][x] = "K";
+    lignes[5][5] = "K"; lignes[5][10] = "K";     // sourcils tombants
+    lignes[8][6] = "L"; lignes[8][9] = "L";      // larmes
+  } else {
+    for (const [x, y] of [[7, 9], [8, 9]]) lignes[y][x] = "K";
+    lignes[5][6] = "W"; lignes[5][9] = "W";
+    lignes[8][5] = "R"; lignes[8][10] = "R";
+  }
   return lignes.map((l) => l.join(""));
 }
 
-const IMAGES_ROUE = [0, 1, 2, 3].map(imageRoue);
+const IMAGES_ROUE = {
+  content: [0, 1, 2, 3].map((p) => imageRoue(p, "content")),
+  triste: [0, 1, 2, 3].map((p) => imageRoue(p, "triste")),
+};
 
-// Dessine Rob centré sur (0, 0) et renvoie ses 4 images (une seule visible à la fois).
+// Dessine Rob centré sur (0, 0) : renvoie ses images, par humeur (une seule visible à la fois).
 function dessinRoue(parent, p = PIX) {
-  return IMAGES_ROUE.map((image, k) => {
-    const g = dessinerSprite(parent, image, COULEURS_ROUE, p);
-    if (k > 0) g.classList.add("cache");
-    return g;
-  });
+  const images = {};
+  for (const humeur of ["content", "triste"]) {
+    images[humeur] = IMAGES_ROUE[humeur].map((image, k) => {
+      const g = dessinerSprite(parent, image, COULEURS_ROUE, p);
+      if (humeur !== "content" || k > 0) g.classList.add("cache");
+      return g;
+    });
+  }
+  return images;
+}
+
+let humeurRob = "content";
+let imageRob = 0;
+
+function montrerImageRob() {
+  for (const humeur of ["content", "triste"]) {
+    el.crampons[humeur].forEach((g, k) => g.classList.toggle("cache", humeur !== humeurRob || k !== imageRob));
+  }
+}
+
+function changerHumeur(humeur) {
+  humeurRob = humeur;
+  montrerImageRob();
 }
 
 function dessinerRobot() {
@@ -264,8 +293,8 @@ function placerRobot(x, y, roule = false) {
   if (roule && dernierePosition) {
     const d = (sx - dernierePosition.sx) + (sy - dernierePosition.sy);
     angleRoue += (d / ROUE_R) * (180 / Math.PI);
-    const image = ((Math.floor(angleRoue / 22.5) % 4) + 4) % 4;
-    el.crampons.forEach((g, k) => g.classList.toggle("cache", k !== image));
+    imageRob = ((Math.floor(angleRoue / 22.5) % 4) + 4) % 4;
+    montrerImageRob();
   }
   dernierePosition = { sx, sy };
   el.robot.setAttribute("transform", `translate(${sx} ${sy})`);
@@ -371,6 +400,7 @@ function remettreAZero() {
   el.traces.replaceChildren();
   porter(null);
   placerRobot(0, 0);
+  changerHumeur("content");
   cacherMessage();
   for (const ligne of el.lignes.querySelectorAll(".ligne")) marquerLigne(ligne, null);
   afficherRecolte();
@@ -498,6 +528,7 @@ async function lancer(evenement) {
       el.robot.classList.remove("content");
     } else if (etat.objets.length) {
       afficherMessage("RÉESSAYE !", "rate");
+      changerHumeur("triste");
       await attendre(900);
     }
 
@@ -530,6 +561,7 @@ async function lancer(evenement) {
   if (etat.objets.length && etat.objets.every((o) => o.ramene)) {
     afficherMessage("BRAVO !", "bravo");
     el.robot.classList.add("content");
+    lancerPaillettes();
   }
 
   etat.enCours = false;
@@ -573,13 +605,45 @@ function deplacer(de, vers, trace = null, avant = null) {
   });
 }
 
+// Le message s'affiche sous GO ; l'écran du repère devient vert (réussi) ou rouge (raté).
 function afficherMessage(texte, classe) {
   el.message.textContent = texte;
   el.message.className = `message ${classe}`;
+  el.plan.classList.remove("ecran-vert", "ecran-rouge");
+  el.plan.classList.add(classe === "bravo" ? "ecran-vert" : "ecran-rouge");
 }
 
 function cacherMessage() {
   el.message.className = "message cache";
+  el.plan.classList.remove("ecran-vert", "ecran-rouge");
+}
+
+// ---------- paillettes quand tout est réussi ----------
+
+const SPRITE_PAILLETTE = [
+  "..W..",
+  "..W..",
+  "WWYWW",
+  "..W..",
+  "..W..",
+];
+const COULEURS_PAILLETTES = ["#ffffff", "#ffd23f", "#7dff5a", "#38e8ff", "#ff3ea5"];
+
+function lancerPaillettes() {
+  const v = etat.vue;
+  let n = 0;
+  const minuteur = setInterval(() => {
+    for (let k = 0; k < 3; k++) {
+      const x = v.x + 30 + Math.random() * (v.c - 60);
+      const y = v.y + 30 + Math.random() * (v.c - 60);
+      const couleur = COULEURS_PAILLETTES[Math.floor(Math.random() * COULEURS_PAILLETTES.length)];
+      const place = creer("g", { transform: `translate(${x} ${y})` }, el.particules);
+      const p = (3 + Math.random() * 3) * (v.c / TAILLE_VUE);
+      dessinerSprite(creer("g", { class: "paillette" }, place), SPRITE_PAILLETTE, { W: couleur, Y: "#ffffff" }, p);
+      setTimeout(() => place.remove(), 900);
+    }
+    if (++n >= 26) clearInterval(minuteur);
+  }, 90);
 }
 
 // ---------- zoom et déplacement de la vue ----------

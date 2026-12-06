@@ -141,6 +141,39 @@ select:disabled { opacity: 0.5; cursor: wait; }
 
 #plan.deplace { cursor: grabbing; }
 
+/* écran vert (réussi) ou rouge (raté), façon vieux moniteur */
+#plan.ecran-vert {
+  background: #0b2a16;
+  border-color: var(--vert);
+  box-shadow: 0 0 0 3px var(--nuit), 0 0 34px rgba(125, 255, 90, 0.5);
+}
+#plan.ecran-vert #grille line.fin { stroke: rgba(125, 255, 90, 0.2); }
+#plan.ecran-vert #grille line.fort,
+#plan.ecran-vert #grille line.demi { stroke: rgba(125, 255, 90, 0.38); }
+#plan.ecran-vert #graduations text { stroke: #0b2a16; }
+
+#plan.ecran-rouge {
+  background: #2c0a14;
+  border-color: #ff3b5c;
+  box-shadow: 0 0 0 3px var(--nuit), 0 0 34px rgba(255, 59, 92, 0.5);
+}
+#plan.ecran-rouge #grille line.fin { stroke: rgba(255, 59, 92, 0.22); }
+#plan.ecran-rouge #grille line.fort,
+#plan.ecran-rouge #grille line.demi { stroke: rgba(255, 59, 92, 0.4); }
+#plan.ecran-rouge #graduations text { stroke: #2c0a14; }
+
+/* paillettes */
+.paillette {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scintille 0.9s steps(6) forwards;
+}
+@keyframes scintille {
+  0% { transform: scale(0.2); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.4); opacity: 0; }
+}
+
 #grille line.fin { stroke: rgba(56, 232, 255, 0.16); stroke-width: 1.2; }
 #grille line.demi { stroke: rgba(56, 232, 255, 0.28); stroke-width: 1.4; stroke-dasharray: 6 7; }
 #grille line.fort { stroke: rgba(56, 232, 255, 0.34); stroke-width: 1.6; }
@@ -366,5 +399,5 @@ select:disabled { opacity: 0.5; cursor: wait; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #robot.roule #robot-corps, #robot.content #robot-corps { animation: none; }
+  #robot.roule #robot-corps, #robot.content #robot-corps, .paillette { animation: none; }
 }
