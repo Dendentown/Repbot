@@ -4,12 +4,85 @@
 // Le sens des deux nombres n'est jamais affiché : c'est aux élèves de le découvrir.
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const TAILLE_VUE = 1000;   // côté du viewBox
-const MARGE = 60;          // place pour les graduations
+const TAILLE_VUE = 1000;   // côté du repère complet
+const MARGE = 52;          // place pour les graduations
 const CENTRE = TAILLE_VUE / 2;
-const ENCRE = "#22304f";
-const COULEURS = ["#ff5a5f", "#4f7cff", "#22b573", "#ffb020", "#a259ff", "#ff7ac6", "#00b8d9", "#8d6e63"];
-const GRIS = "#c7cfe2";
+const NUIT = "#0b0d26";
+const COULEURS = ["#ff3ea5", "#38e8ff", "#7dff5a", "#ffd23f", "#b06bff", "#ff8a3d", "#ff5a5f", "#ffffff"];
+const GRIS = "#8e9bd6";
+
+// ---------- sprites en pixels ----------
+
+// Rob, symétrique. Chaque lettre est une couleur, le point est transparent.
+const SPRITE_ROB = [
+  "......MM......",
+  "......KK......",
+  "..KKKKKKKKKK..",
+  ".KCCCCCCCCCCK.",
+  ".KCWWWWWWWWCK.",
+  ".KCWKKWWKKWCK.",
+  ".KCWKKWWKKWCK.",
+  ".KCWWWWWWWWCK.",
+  ".KCWWKKKKWWCK.",
+  ".KCCCCCCCCCCK.",
+  "..KKKKKKKKKK..",
+  "KDKCCCYYCCCKDK",
+  "KDKCCCYYCCCKDK",
+  "KDKCCCCCCCCKDK",
+  "...KKKKKKKK...",
+  "...KGGGGGGK...",
+  "...KKKKKKKK...",
+];
+const COULEURS_ROB = { K: NUIT, C: "#38e8ff", D: "#1a8fb5", W: "#e8f7ff", M: "#ff3ea5", Y: "#ffd23f", G: "#6b7aa8" };
+
+// Un cristal : C = couleur, D = couleur sombre, W = reflet.
+const SPRITE_CRISTAL = [
+  "..KKKKK..",
+  ".KWCCCCK.",
+  "KWCCCCCCK",
+  "KCCCCCCDK",
+  ".KCCCCDK.",
+  "..KCCDK..",
+  "...KCK...",
+  "....K....",
+];
+
+function assombrir(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.round(v * 0.55).toString(16).padStart(2, "0");
+  return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
+}
+
+// Dessine un sprite centré sur (0, 0), avec des pixels de côté p.
+function dessinerSprite(parent, sprite, palette, p, decalageY = 0) {
+  const g = creer("g", { class: "pixels" }, parent);
+  const largeur = sprite[0].length;
+  const hauteur = sprite.length;
+  sprite.forEach((ligne, j) => {
+    let i = 0;
+    while (i < largeur) {
+      const c = ligne[i];
+      if (c === ".") { i++; continue; }
+      let fin = i;
+      while (fin < largeur && ligne[fin] === c) fin++;
+      creer("rect", {
+        x: (i - largeur / 2) * p,
+        y: (j - hauteur / 2) * p + decalageY,
+        width: (fin - i) * p + 0.4,
+        height: p + 0.4,
+        fill: palette[c],
+      }, g);
+      i = fin;
+    }
+  });
+  return g;
+}
+
+function dessinCristal(parent, couleur, p = 4) {
+  return dessinerSprite(parent, SPRITE_CRISTAL, { K: NUIT, C: couleur, D: assombrir(couleur), W: "#ffffff" }, p);
+}
+
+// ---------- éléments de la page ----------
 
 const el = {
   plan: document.getElementById("plan"),
@@ -21,6 +94,7 @@ const el = {
   objets: document.getElementById("objets"),
   robot: document.getElementById("robot"),
   porte: null,
+  logo: document.getElementById("logo"),
   taille: document.getElementById("taille"),
   effacer: document.getElementById("effacer"),
   commande: document.getElementById("commande"),
@@ -29,12 +103,16 @@ const el = {
   go: document.getElementById("go"),
   message: document.getElementById("message"),
   pleinEcran: document.getElementById("plein-ecran"),
+  zoomPlus: document.getElementById("zoom-plus"),
+  zoomMoins: document.getElementById("zoom-moins"),
+  zoomReset: document.getElementById("zoom-reset"),
 };
 
 const etat = {
   n: 10,           // le repère va de -n à n sur chaque axe
   objets: [],      // { x, y, couleur, noeud, ramene }
   enCours: false,
+  vue: { x: 0, y: 0, c: TAILLE_VUE },  // partie visible du repère (zoom)
 };
 
 // ---------- outils ----------
@@ -98,55 +176,42 @@ function dessinerRepere() {
   }
 
   // Axes en trait plein, avec une flèche au bout.
-  creer("line", { x1: min - 20, y1: CENTRE, x2: max + 22, y2: CENTRE }, el.axes);
-  creer("line", { x1: CENTRE, y1: max + 20, x2: CENTRE, y2: min - 22 }, el.axes);
-  creer("path", { d: `M ${max + 38} ${CENTRE} l -18 -9 l 0 18 z` }, el.axes);
-  creer("path", { d: `M ${CENTRE} ${min - 38} l -9 18 l 18 0 z` }, el.axes);
+  creer("line", { x1: min - 14, y1: CENTRE, x2: max + 16, y2: CENTRE }, el.axes);
+  creer("line", { x1: CENTRE, y1: max + 14, x2: CENTRE, y2: min - 16 }, el.axes);
+  creer("path", { d: `M ${max + 34} ${CENTRE} l -20 -11 l 0 22 z` }, el.axes);
+  creer("path", { d: `M ${CENTRE} ${min - 34} l -11 20 l 22 0 z` }, el.axes);
 
   for (let k = -n; k <= n; k += pas) {
     if (k === 0) continue;
     const gx = versEcranX(k);
     const gy = versEcranY(k);
-    creer("line", { x1: gx, y1: CENTRE - 7, x2: gx, y2: CENTRE + 7 }, el.graduations);
-    creer("line", { x1: CENTRE - 7, y1: gy, x2: CENTRE + 7, y2: gy }, el.graduations);
-    creer("text", { x: gx, y: CENTRE + 31, "text-anchor": "middle" }, el.graduations).textContent = ecrire(k);
-    creer("text", { x: CENTRE - 14, y: gy + 8, "text-anchor": "end" }, el.graduations).textContent = ecrire(k);
+    creer("line", { x1: gx, y1: CENTRE - 9, x2: gx, y2: CENTRE + 9 }, el.graduations);
+    creer("line", { x1: CENTRE - 9, y1: gy, x2: CENTRE + 9, y2: gy }, el.graduations);
+    creer("text", { x: gx, y: CENTRE + 42, "text-anchor": "middle" }, el.graduations).textContent = ecrire(k);
+    creer("text", { x: CENTRE - 16, y: gy + 12, "text-anchor": "end" }, el.graduations).textContent = ecrire(k);
   }
-  creer("text", { x: CENTRE - 14, y: CENTRE + 31, "text-anchor": "end" }, el.graduations).textContent = "0";
+  creer("text", { x: CENTRE - 16, y: CENTRE + 42, "text-anchor": "end" }, el.graduations).textContent = "0";
 }
 
 // La base de Rob, posée sur l'origine.
 function dessinerBase() {
   el.base.replaceChildren();
-  creer("circle", { cx: CENTRE, cy: CENTRE, r: 34, fill: "#eef3ff", stroke: "#4f7cff", "stroke-width": 3, "stroke-dasharray": "7 6" }, el.base);
-  creer("circle", { cx: CENTRE, cy: CENTRE, r: 22, fill: "#dce6ff" }, el.base);
+  creer("rect", { x: CENTRE - 34, y: CENTRE - 34, width: 68, height: 68, fill: "rgba(255,62,165,0.12)", stroke: "#ff3ea5", "stroke-width": 3, "stroke-dasharray": "8 6", class: "pixels" }, el.base);
 }
 
-// ---------- Rob (symétrique) ----------
+// ---------- Rob ----------
 
 function dessinerRobot() {
   el.robot.replaceChildren();
-  creer("ellipse", { cx: 0, cy: 30, rx: 22, ry: 5, fill: "rgba(34,48,79,0.18)" }, el.robot);
+  creer("rect", { x: -26, y: 38, width: 52, height: 7, fill: "rgba(0,0,0,0.35)", class: "pixels" }, el.robot);
   const corps = creer("g", { id: "robot-corps" }, el.robot);
-  creer("line", { x1: 0, y1: -50, x2: 0, y2: -38, stroke: ENCRE, "stroke-width": 3.5, "stroke-linecap": "round" }, corps);
-  creer("circle", { cx: 0, cy: -52, r: 5.5, fill: "#ff8a3d", stroke: ENCRE, "stroke-width": 2 }, corps);
-  for (const s of [-1, 1]) {
-    creer("rect", { x: s === -1 ? -31 : 23, y: -2, width: 8, height: 18, rx: 4, fill: "#8fb0ff", stroke: ENCRE, "stroke-width": 2.5 }, corps);
-  }
-  creer("rect", { x: -22, y: -8, width: 44, height: 30, rx: 9, fill: "#6f95ff", stroke: ENCRE, "stroke-width": 2.5 }, corps);
-  creer("circle", { cx: 0, cy: 7, r: 6, fill: "#ffd23f", stroke: ENCRE, "stroke-width": 2 }, corps);
-  creer("rect", { x: -26, y: -40, width: 52, height: 34, rx: 12, fill: "#4f7cff", stroke: ENCRE, "stroke-width": 2.5 }, corps);
-  creer("rect", { x: -19, y: -34, width: 38, height: 22, rx: 8, fill: "#eaf0ff" }, corps);
-  for (const s of [-1, 1]) {
-    creer("circle", { cx: 8 * s, cy: -25, r: 4.2, fill: ENCRE }, corps);
-    creer("circle", { cx: 8 * s + 1.4, cy: -26.4, r: 1.3, fill: "#fff" }, corps);
-  }
-  creer("path", { d: "M -6 -18 Q 0 -13 6 -18", fill: "none", stroke: ENCRE, "stroke-width": 2.2, "stroke-linecap": "round" }, corps);
-  creer("rect", { x: -20, y: 20, width: 40, height: 10, rx: 5, fill: ENCRE }, corps);
-  for (const cx of [-12, 0, 12]) creer("circle", { cx, cy: 25, r: 2.2, fill: "#8a97b8" }, corps);
-  // Le cristal transporté, porté au-dessus de la tête.
-  el.porte = creer("g", { transform: "translate(0 -78) scale(0.8)", class: "cache" }, corps);
+  dessinerSprite(corps, SPRITE_ROB, COULEURS_ROB, 5, -4);
+  // Le cristal transporté, au-dessus de la tête.
+  el.porte = creer("g", { transform: "translate(0 -66)", class: "cache" }, corps);
   placerRobot(0, 0);
+
+  dessinerSprite(el.logo, SPRITE_ROB, COULEURS_ROB, 1);
+  el.logo.setAttribute("viewBox", "-7 -8.5 14 17");
 }
 
 function placerRobot(x, y) {
@@ -156,7 +221,7 @@ function placerRobot(x, y) {
 function porter(couleur) {
   el.porte.replaceChildren();
   if (couleur) {
-    dessinCristal(el.porte, couleur);
+    dessinCristal(el.porte, couleur, 4);
     el.porte.classList.remove("cache");
   } else {
     el.porte.classList.add("cache");
@@ -164,13 +229,6 @@ function porter(couleur) {
 }
 
 // ---------- cristaux ----------
-
-// Un cristal centré sur (0, 0), environ 36 × 40.
-function dessinCristal(parent, couleur) {
-  creer("path", { d: "M -16 -6 L -8 -18 L 8 -18 L 16 -6 L 0 18 Z", fill: couleur, stroke: ENCRE, "stroke-width": 2.2, "stroke-linejoin": "round" }, parent);
-  creer("path", { d: "M -16 -6 L 16 -6 M -8 -18 L -4 -6 L 0 18 L 4 -6 L 8 -18", fill: "none", stroke: ENCRE, "stroke-width": 1.4, "stroke-linejoin": "round", opacity: 0.55 }, parent);
-  creer("path", { d: "M -9 -14 L -5 -14 L -7 -9 Z", fill: "#fff", opacity: 0.8 }, parent);
-}
 
 function couleurLibre() {
   const prises = new Set(etat.objets.map((o) => o.couleur));
@@ -181,8 +239,8 @@ function ajouterObjet(x, y) {
   const couleur = couleurLibre();
   if (!couleur) return; // 8 cristaux au maximum
   const noeud = creer("g", { transform: `translate(${versEcranX(x)} ${versEcranY(y)})` }, el.objets);
-  creer("ellipse", { cx: 0, cy: 28, rx: 15, ry: 4.5, fill: "rgba(34,48,79,0.18)" }, noeud);
-  dessinCristal(creer("g", { transform: "scale(1.35)" }, creer("g", { class: "flotte" }, noeud)), couleur);
+  creer("rect", { x: -16, y: 22, width: 32, height: 6, fill: "rgba(0,0,0,0.35)", class: "pixels" }, noeud);
+  dessinCristal(creer("g", { class: "flotte" }, noeud), couleur, 5);
   etat.objets.push({ x, y, couleur, noeud, ramene: false });
   construireLignes();
 }
@@ -220,7 +278,7 @@ function remettreAZero() {
 function afficherRecolte() {
   el.recolte.replaceChildren();
   for (const o of etat.objets) {
-    const icone = creer("svg", { viewBox: "-20 -22 40 44", class: o.ramene ? "" : "vide" });
+    const icone = creer("svg", { viewBox: "-20 -18 40 36", class: o.ramene ? "" : "vide" });
     dessinCristal(icone, o.ramene ? o.couleur : GRIS);
     el.recolte.appendChild(icone);
   }
@@ -287,8 +345,7 @@ function marquerLigne(ligne, resultat, couleur) {
   ligne.classList.add(resultat);
   if (resultat === "reussie") {
     ligne.style.setProperty("--cristal", couleur);
-    const icone = creer("svg", { viewBox: "-20 -22 40 44" }, marque);
-    dessinCristal(icone, couleur);
+    dessinCristal(creer("svg", { viewBox: "-20 -18 40 36" }, marque), couleur);
   } else if (resultat === "ratee") {
     marque.textContent = "✗";
   }
@@ -338,7 +395,7 @@ async function lancer(evenement) {
       await attendre(700);
       el.robot.classList.remove("content");
     } else if (etat.objets.length) {
-      afficherMessage("Réessaye !", "rate");
+      afficherMessage("RÉESSAYE !", "rate");
       await attendre(900);
     }
 
@@ -364,7 +421,7 @@ async function lancer(evenement) {
   }
 
   if (etat.objets.length && etat.objets.every((o) => o.ramene)) {
-    afficherMessage("Bravo !", "bravo");
+    afficherMessage("BRAVO !", "bravo");
     el.robot.classList.add("content");
   }
 
@@ -409,13 +466,87 @@ function cacherMessage() {
   el.message.className = "message cache";
 }
 
+// ---------- zoom et déplacement de la vue ----------
+
+const ZOOM_MIN = 160;  // côté visible le plus petit (zoom maximum)
+
+function appliquerVue() {
+  const v = etat.vue;
+  v.c = Math.min(TAILLE_VUE, Math.max(ZOOM_MIN, v.c));
+  v.x = Math.min(TAILLE_VUE - v.c, Math.max(0, v.x));
+  v.y = Math.min(TAILLE_VUE - v.c, Math.max(0, v.y));
+  el.plan.setAttribute("viewBox", `${v.x} ${v.y} ${v.c} ${v.c}`);
+}
+
+// Zoome d'un facteur f autour du point (px, py) du repère (le centre de la vue par défaut).
+function zoomer(f, px, py) {
+  const v = etat.vue;
+  if (px === undefined) { px = v.x + v.c / 2; py = v.y + v.c / 2; }
+  const nouveau = Math.min(TAILLE_VUE, Math.max(ZOOM_MIN, v.c / f));
+  v.x = px - (px - v.x) * (nouveau / v.c);
+  v.y = py - (py - v.y) * (nouveau / v.c);
+  v.c = nouveau;
+  appliquerVue();
+}
+
+function vueComplete() {
+  etat.vue = { x: 0, y: 0, c: TAILLE_VUE };
+  appliquerVue();
+}
+
+function versRepere(evenement) {
+  const ctm = el.plan.getScreenCTM();
+  if (!ctm) return null;
+  return new DOMPoint(evenement.clientX, evenement.clientY).matrixTransform(ctm.inverse());
+}
+
+// Glisser déplace la vue ; un simple clic pose ou retire un cristal.
+const glisse = { actif: false, bouge: false, x: 0, y: 0, vx: 0, vy: 0 };
+
+function pointeurBas(evenement) {
+  glisse.actif = true;
+  glisse.bouge = false;
+  glisse.x = evenement.clientX;
+  glisse.y = evenement.clientY;
+  glisse.vx = etat.vue.x;
+  glisse.vy = etat.vue.y;
+  el.plan.setPointerCapture(evenement.pointerId);
+}
+
+function pointeurBouge(evenement) {
+  if (!glisse.actif) return;
+  const dx = evenement.clientX - glisse.x;
+  const dy = evenement.clientY - glisse.y;
+  if (!glisse.bouge && Math.hypot(dx, dy) < 6) return;
+  glisse.bouge = true;
+  if (etat.vue.c >= TAILLE_VUE) return; // rien à déplacer sans zoom
+  el.plan.classList.add("deplace");
+  const echelle = etat.vue.c / el.plan.getBoundingClientRect().width;
+  etat.vue.x = glisse.vx - dx * echelle;
+  etat.vue.y = glisse.vy - dy * echelle;
+  appliquerVue();
+}
+
+function pointeurHaut(evenement) {
+  if (!glisse.actif) return;
+  glisse.actif = false;
+  el.plan.classList.remove("deplace");
+  if (!glisse.bouge) pointClique(evenement);
+}
+
+function molette(evenement) {
+  evenement.preventDefault();
+  const p = versRepere(evenement);
+  if (!p) return;
+  zoomer(evenement.deltaY < 0 ? 1.15 : 1 / 1.15, p.x, p.y);
+}
+
 // ---------- clics et réglages ----------
 
 function pointClique(evenement) {
   if (etat.enCours) return;
-  const ctm = el.plan.getScreenCTM();
-  if (!ctm) return;
-  const p = new DOMPoint(evenement.clientX, evenement.clientY).matrixTransform(ctm.inverse());
+  const p = versRepere(evenement);
+  if (!p) return;
   const x = Math.round((p.x - CENTRE) / unite());
   const y = Math.round((CENTRE - p.y) / unite());
   if (Math.abs(x) > etat.n || Math.abs(y) > etat.n) return;
@@ -434,6 +565,7 @@ function changerTaille() {
   dessinerRepere();
   dessinerBase();
   effacerObjets();
+  vueComplete();
 }
 
 function basculerPleinEcran() {
@@ -455,8 +587,17 @@ function demarrer() {
   dessinerBase();
   dessinerRobot();
   construireLignes();
+  appliquerVue();
 
-  el.plan.addEventListener("click", pointClique);
+  el.plan.addEventListener("pointerdown", pointeurBas);
+  el.plan.addEventListener("pointermove", pointeurBouge);
+  el.plan.addEventListener("pointerup", pointeurHaut);
+  el.plan.addEventListener("pointercancel", () => { glisse.actif = false; });
+  el.plan.addEventListener("wheel", molette, { passive: false });
+  el.zoomPlus.addEventListener("click", () => zoomer(1.4));
+  el.zoomMoins.addEventListener("click", () => zoomer(1 / 1.4));
+  el.zoomReset.addEventListener("click", vueComplete);
+
   el.commande.addEventListener("submit", lancer);
   el.taille.addEventListener("change", changerTaille);
   el.effacer.addEventListener("click", effacerObjets);

@@ -9,20 +9,12 @@
 <body>
   <header class="barre">
     <div class="marque">
-      <svg viewBox="0 0 40 40" aria-hidden="true">
-        <line x1="20" y1="3" x2="20" y2="10" stroke="#22304f" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="20" cy="4" r="3" fill="#ff8a3d"/>
-        <rect x="6" y="10" width="28" height="22" rx="8" fill="#4f7cff"/>
-        <rect x="10" y="14" width="20" height="12" rx="5" fill="#eaf0ff"/>
-        <circle cx="15.5" cy="20" r="2.6" fill="#22304f"/>
-        <circle cx="24.5" cy="20" r="2.6" fill="#22304f"/>
-        <rect x="11" y="33" width="18" height="5" rx="2.5" fill="#22304f"/>
-      </svg>
-      <span>Rep<b>bot</b></span>
+      <svg id="logo" viewBox="0 0 14 17" aria-hidden="true"></svg>
+      <span>REP<b>BOT</b></span>
     </div>
 
     <div class="reglages">
-      <label>Grille
+      <label>GRILLE
         <select id="taille">
           <option value="5">5 × 5</option>
           <option value="10" selected>10 × 10</option>
@@ -47,17 +39,22 @@
         <g id="objets"></g>
         <g id="robot"></g>
       </svg>
+      <div class="zoom">
+        <button id="zoom-plus" type="button" title="Zoomer">+</button>
+        <button id="zoom-moins" type="button" title="Dézoomer">−</button>
+        <button id="zoom-reset" type="button" title="Tout voir">⌂</button>
+      </div>
       <div id="message" class="message cache" role="status"></div>
     </div>
 
     <form id="commande" class="panneau" autocomplete="off">
-      <h2>Déplacement du robot</h2>
+      <h2>DÉPLACEMENT DU ROBOT</h2>
       <div id="lignes" class="lignes"></div>
       <div class="base-panneau">
-        <span>Base</span>
+        <span>BASE</span>
         <div id="recolte" class="recolte"></div>
       </div>
-      <button id="go" class="go" type="submit">Go</button>
+      <button id="go" class="go" type="submit">GO !</button>
     </form>
   </main>
 

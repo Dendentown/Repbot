@@ -18,8 +18,11 @@ L'application ne dit jamais ce que représentent les deux nombres : c'est aux é
 5. Quand tous les cristaux sont à la base : « Bravo ! ».
 
 Appuyer de nouveau sur **Go** remet les cristaux en place et rejoue toutes les lignes.
+Les boutons + / − / ⌂ (ou la molette) zooment sur le repère ; on peut faire glisser la vue quand elle est zoomée.
 Le bouton ⛶ passe en plein écran pour le vidéoprojecteur. Les nombres décimaux (avec virgule) et négatifs sont acceptés.
 
 ## Lancer
 
 Aucune installation : ouvrir `index.html` dans un navigateur, ou utiliser la page GitHub Pages du dépôt.
+
+Les polices (VT323, Press Start 2P, licence SIL OFL) sont incluses dans `fonts/` : l'application marche aussi sans internet.
