@@ -496,16 +496,21 @@ async function lancer(evenement) {
     await deplacer(arrivee, coin);
     await deplacer(coin, base);
     el.robot.classList.remove("roule");
+
+    if (!objet && etat.objets.length) {
+      // Raté : le jeu s'arrête. On garde « RÉESSAYE ! » et le trajet affichés
+      // jusqu'à ce qu'on corrige et qu'on relance.
+      marquerLigne(ligne, "ratee");
+      break;
+    }
+
     el.traces.replaceChildren();
     cacherMessage();
-
     if (objet) {
       objet.ramene = true;
       porter(null);
       marquerLigne(ligne, "reussie", objet.couleur);
       afficherRecolte();
-    } else if (etat.objets.length) {
-      marquerLigne(ligne, "ratee");
     } else {
       marquerLigne(ligne, null);
     }

@@ -14,7 +14,8 @@ L'application ne dit jamais ce que représentent les deux nombres : c'est aux é
 3. Écrire les couples proposés par les élèves, puis appuyer sur **Go** (ou Entrée).
 4. Pour chaque ligne, Rob part de la base, avance à l'horizontale avec le premier nombre, puis à la verticale avec le second.
    - S'il tombe sur un joyau, il le prend et le ramène à la base : la ligne se colore.
-   - Sinon : « Réessaye ! » et il revient à la base les mains vides.
+   - Sinon : « Réessaye ! », il revient à la base les mains vides et **le jeu s'arrête** :
+     le message et le trajet raté restent affichés pour qu'on puisse en discuter avant de corriger.
 5. Quand tous les joyaux sont à la base : « Bravo ! ».
 
 Appuyer de nouveau sur **Go** remet les joyaux en place et rejoue toutes les lignes.
