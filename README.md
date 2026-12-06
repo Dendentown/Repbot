@@ -20,6 +20,7 @@ L'application ne dit jamais ce que représentent les deux nombres : c'est aux é
 
 Appuyer de nouveau sur **Go** remet les joyaux en place et rejoue toutes les lignes.
 Les boutons + / − / ⌂ (ou la molette) zooment sur le repère ; on peut faire glisser la vue quand elle est zoomée.
+Le bouton **+ 0,5** ajoute des lignes en pointillés aux demi-unités : on peut alors poser les joyaux sur des points comme (2,5 ; −1,5).
 Le bouton ⛶ passe en plein écran pour le vidéoprojecteur. Les nombres décimaux (avec virgule) et négatifs sont acceptés.
 
 ## Lancer

@@ -23,6 +23,7 @@
           <option value="100">100 × 100</option>
         </select>
       </label>
+      <button id="demi" class="discret" type="button" aria-pressed="false" title="Ajouter les lignes des demi-unités">+ 0,5</button>
       <button id="effacer" class="discret" type="button">Effacer les joyaux</button>
       <button id="plein-ecran" class="discret" type="button" title="Plein écran">⛶</button>
     </div>
@@ -45,7 +46,6 @@
         <button id="zoom-moins" type="button" title="Dézoomer">−</button>
         <button id="zoom-reset" type="button" title="Tout voir">⌂</button>
       </div>
-      <div id="message" class="message cache" role="status"></div>
     </div>
 
     <form id="commande" class="panneau" autocomplete="off">
@@ -56,6 +56,7 @@
         <div id="recolte" class="recolte"></div>
       </div>
       <button id="go" class="go" type="submit">GO !</button>
+      <div id="message" class="message cache" role="status"></div>
     </form>
   </main>
 

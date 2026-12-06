@@ -81,6 +81,7 @@ const el = {
   porte: null,
   logo: document.getElementById("logo"),
   taille: document.getElementById("taille"),
+  demi: document.getElementById("demi"),
   effacer: document.getElementById("effacer"),
   commande: document.getElementById("commande"),
   lignes: document.getElementById("lignes"),
@@ -95,6 +96,7 @@ const el = {
 
 const etat = {
   n: 10,           // le repère va de -n à n sur chaque axe
+  demi: false,     // lignes en pointillés aux demi-unités (et joyaux posés au 0,5 près)
   objets: [],      // { x, y, couleur, noeud, ramene }
   enCours: false,
   vue: { x: 0, y: 0, c: TAILLE_VUE },  // partie visible du repère (zoom)
@@ -158,6 +160,14 @@ function dessinerRepere() {
     const classe = fort && pas > 1 ? "fort" : "fin";
     creer("line", { x1: versEcranX(k), y1: min, x2: versEcranX(k), y2: max, class: classe }, el.grille);
     creer("line", { x1: min, y1: versEcranY(k), x2: max, y2: versEcranY(k), class: classe }, el.grille);
+  }
+
+  // Demi-unités en pointillés, si l'option est activée et qu'elles restent lisibles.
+  if (etat.demi && u / 2 >= 4) {
+    for (let k = -n + 0.5; k < n; k += 1) {
+      creer("line", { x1: versEcranX(k), y1: min, x2: versEcranX(k), y2: max, class: "demi" }, el.grille);
+      creer("line", { x1: min, y1: versEcranY(k), x2: max, y2: versEcranY(k), class: "demi" }, el.grille);
+    }
   }
 
   // Axes en trait plein, avec une flèche au bout.
@@ -653,8 +663,9 @@ function pointClique(evenement) {
   if (etat.enCours) return;
   const p = versRepere(evenement);
   if (!p) return;
-  const x = Math.round((p.x - CENTRE) / unite());
-  const y = Math.round((CENTRE - p.y) / unite());
+  const pas = etat.demi ? 0.5 : 1;
+  const x = Math.round((p.x - CENTRE) / unite() / pas) * pas;
+  const y = Math.round((CENTRE - p.y) / unite() / pas) * pas;
   if (Math.abs(x) > etat.n || Math.abs(y) > etat.n) return;
   if (x === 0 && y === 0) return; // c'est la base
 
@@ -674,6 +685,14 @@ function changerTaille() {
   vueComplete();
 }
 
+function basculerDemi() {
+  etat.demi = !etat.demi;
+  el.demi.classList.toggle("actif", etat.demi);
+  el.demi.setAttribute("aria-pressed", String(etat.demi));
+  try { localStorage.setItem("repbot-demi", etat.demi ? "1" : "0"); } catch (e) { /* stockage indisponible */ }
+  dessinerRepere();
+}
+
 function basculerPleinEcran() {
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -688,6 +707,9 @@ function demarrer() {
     if (memo && el.taille.querySelector(`option[value="${memo}"]`)) el.taille.value = memo;
   } catch (e) { /* stockage indisponible */ }
   etat.n = Number(el.taille.value);
+  try { etat.demi = localStorage.getItem("repbot-demi") === "1"; } catch (e) { /* stockage indisponible */ }
+  el.demi.classList.toggle("actif", etat.demi);
+  el.demi.setAttribute("aria-pressed", String(etat.demi));
 
   dessinerRepere();
   dessinerBase();
@@ -707,6 +729,7 @@ function demarrer() {
   el.commande.addEventListener("submit", lancer);
   el.taille.addEventListener("change", changerTaille);
   el.effacer.addEventListener("click", effacerObjets);
+  el.demi.addEventListener("click", basculerDemi);
   el.pleinEcran.addEventListener("click", basculerPleinEcran);
 }
 
