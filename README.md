@@ -13,7 +13,8 @@ L'application ne dit jamais ce que représentent les deux nombres : c'est aux é
    Cliquer sur un joyau le retire. Chaque cristal ajoute une ligne de déplacement.
 3. Écrire les couples proposés par les élèves, puis appuyer sur **Go** (ou Entrée).
 4. Pour chaque ligne, Rob part de la base, avance à l'horizontale avec le premier nombre, puis à la verticale avec le second.
-   - S'il tombe sur un joyau, il le prend et le ramène à la base : la ligne se colore.
+   - S'il tombe sur un joyau, il le prend et le ramène à la base : la ligne se colore et l'emplacement du joyau
+     reste dessiné en pointillés, pour vérifier qu'il correspond bien aux coordonnées.
    - Sinon : « Réessaye ! », il revient à la base les mains vides et **le jeu s'arrête** :
      le message et le trajet raté restent affichés pour qu'on puisse en discuter avant de corriger.
 5. Quand tous les joyaux sont à la base : « Bravo ! », l'écran du repère passe au vert et des paillettes scintillent.

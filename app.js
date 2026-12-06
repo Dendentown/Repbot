@@ -370,9 +370,14 @@ function ajouterObjet(x, y) {
   const couleur = couleurLibre();
   if (!couleur) return; // 8 cristaux au maximum
   const noeud = creer("g", { transform: `translate(${versEcranX(x)} ${versEcranY(y)})` }, el.objets);
+  // L'emplacement en pointillés, affiché une fois le joyau ramassé.
+  const empreinte = creer("g", { class: "empreinte cache" }, noeud);
+  creer("polygon", { points: "0,-18 18,0 0,18 -18,0", fill: "none", stroke: couleur, "stroke-width": 3, "stroke-dasharray": "5 4" }, empreinte);
+  creer("rect", { x: -2.5, y: -2.5, width: 5, height: 5, fill: couleur, class: "pixels" }, empreinte);
   // Le joyau, centré pile sur le croisement.
-  dessinCristal(noeud, couleur, 3.8);
-  etat.objets.push({ x, y, couleur, noeud, ramene: false });
+  const joyau = creer("g", {}, noeud);
+  dessinCristal(joyau, couleur, 3.8);
+  etat.objets.push({ x, y, couleur, noeud, joyau, empreinte, ramene: false });
   construireLignes();
 }
 
@@ -394,7 +399,8 @@ function effacerObjets() {
 function remettreAZero() {
   for (const o of etat.objets) {
     o.ramene = false;
-    o.noeud.classList.remove("cache");
+    o.joyau.classList.remove("cache");
+    o.empreinte.classList.add("cache");
   }
   el.robot.classList.remove("content", "roule");
   el.traces.replaceChildren();
@@ -521,7 +527,8 @@ async function lancer(evenement) {
     const objet = etat.objets.find((o) => !o.ramene && proche(o.x, a) && proche(o.y, b));
 
     if (objet) {
-      objet.noeud.classList.add("cache");
+      objet.joyau.classList.add("cache");
+      objet.empreinte.classList.remove("cache");
       porter(objet.couleur);
       el.robot.classList.add("content");
       await attendre(700);
