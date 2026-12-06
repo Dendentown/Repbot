@@ -330,8 +330,14 @@ function ajouterObjet(x, y) {
   const couleur = couleurLibre();
   if (!couleur) return; // 8 cristaux au maximum
   const noeud = creer("g", { transform: `translate(${versEcranX(x)} ${versEcranY(y)})` }, el.objets);
-  creer("rect", { x: -16, y: 22, width: 32, height: 6, fill: "rgba(0,0,0,0.35)", class: "pixels" }, noeud);
-  dessinCristal(creer("g", { class: "flotte" }, noeud), couleur, 5);
+  // Viseur : quatre petits traits sur les lignes de la grille, qui montrent le croisement exact.
+  const viseur = creer("g", { class: "pixels viseur" }, noeud);
+  for (const [x, y, w, h] of [[-32, -2, 12, 4], [20, -2, 12, 4], [-2, -32, 4, 12], [-2, 20, 4, 12]]) {
+    creer("rect", { x, y, width: w, height: h, fill: couleur }, viseur);
+  }
+  // Le cristal, centré pile sur le croisement.
+  dessinCristal(noeud, couleur, 4.5);
+  creer("rect", { x: -2.5, y: -2.5, width: 5, height: 5, fill: "#ffffff", class: "pixels" }, noeud);
   etat.objets.push({ x, y, couleur, noeud, ramene: false });
   construireLignes();
 }
