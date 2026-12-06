@@ -79,7 +79,7 @@ button, select, input { font: inherit; }
 }
 
 .marque b { color: var(--cyan); font-weight: normal; }
-#logo { width: 34px; height: 41px; shape-rendering: crispEdges; }
+#logo { width: 36px; height: 36px; shape-rendering: crispEdges; }
 
 .reglages {
   display: flex;
@@ -334,8 +334,8 @@ select:disabled { opacity: 0.5; cursor: wait; }
 
 #robot.roule #robot-corps { animation: sautille 0.3s steps(2) infinite; }
 #robot.content #robot-corps { animation: saute 0.5s steps(3) 3; }
-@keyframes sautille { 50% { transform: translateY(-4px); } }
-@keyframes saute { 50% { transform: translateY(-18px); } }
+@keyframes sautille { 50% { transform: translateY(-2px); } }
+@keyframes saute { 50% { transform: translateY(-10px); } }
 
 /* ---------- message ---------- */
 

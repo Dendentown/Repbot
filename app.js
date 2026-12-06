@@ -13,27 +13,23 @@ const GRIS = "#8e9bd6";
 
 // ---------- sprites en pixels ----------
 
-// Rob, symétrique. Chaque lettre est une couleur, le point est transparent.
+// Rob : une petite tête sur un châssis à 4 petites roues, symétrique.
+// Chaque lettre est une couleur, le point est transparent.
 const SPRITE_ROB = [
-  "......MM......",
-  "......KK......",
-  "..KKKKKKKKKK..",
-  ".KCCCCCCCCCCK.",
-  ".KCWWWWWWWWCK.",
-  ".KCWKKWWKKWCK.",
-  ".KCWKKWWKKWCK.",
-  ".KCWWWWWWWWCK.",
-  ".KCWWKKKKWWCK.",
-  ".KCCCCCCCCCCK.",
-  "..KKKKKKKKKK..",
-  "KDKCCCYYCCCKDK",
-  "KDKCCCYYCCCKDK",
-  "KDKCCCCCCCCKDK",
-  "...KKKKKKKK...",
-  "...KGGGGGGK...",
-  "...KKKKKKKK...",
+  ".....YY.....",
+  ".....KK.....",
+  "..KKKKKKKK..",
+  ".KCCCCCCCCK.",
+  ".KCKCCCCKCK.",
+  ".KCKCCCCKCK.",
+  ".KCCCKKCCCK.",
+  "..KKKKKKKK..",
+  "...KDDDDK...",
+  ".KKKKKKKKKK.",
+  "GG.GG..GG.GG",
+  "GG.GG..GG.GG",
 ];
-const COULEURS_ROB = { K: NUIT, C: "#38e8ff", D: "#1a8fb5", W: "#e8f7ff", M: "#ff3ea5", Y: "#ffd23f", G: "#6b7aa8" };
+const COULEURS_ROB = { K: NUIT, C: "#38e8ff", D: "#1a8fb5", Y: "#ff3ea5", G: "#c9d3f2" };
 
 // Un cristal : C = couleur, D = couleur sombre, W = reflet.
 const SPRITE_CRISTAL = [
@@ -196,22 +192,22 @@ function dessinerRepere() {
 // La base de Rob, posée sur l'origine.
 function dessinerBase() {
   el.base.replaceChildren();
-  creer("rect", { x: CENTRE - 34, y: CENTRE - 34, width: 68, height: 68, fill: "rgba(255,62,165,0.12)", stroke: "#ff3ea5", "stroke-width": 3, "stroke-dasharray": "8 6", class: "pixels" }, el.base);
+  creer("rect", { x: CENTRE - 30, y: CENTRE - 30, width: 60, height: 60, fill: "rgba(255,62,165,0.12)", stroke: "#ff3ea5", "stroke-width": 3, "stroke-dasharray": "8 6", class: "pixels" }, el.base);
 }
 
 // ---------- Rob ----------
 
 function dessinerRobot() {
   el.robot.replaceChildren();
-  creer("rect", { x: -26, y: 38, width: 52, height: 7, fill: "rgba(0,0,0,0.35)", class: "pixels" }, el.robot);
+  creer("rect", { x: -20, y: 21, width: 40, height: 4, fill: "rgba(0,0,0,0.35)", class: "pixels" }, el.robot);
   const corps = creer("g", { id: "robot-corps" }, el.robot);
-  dessinerSprite(corps, SPRITE_ROB, COULEURS_ROB, 5, -4);
+  dessinerSprite(corps, SPRITE_ROB, COULEURS_ROB, 3.5);
   // Le cristal transporté, au-dessus de la tête.
-  el.porte = creer("g", { transform: "translate(0 -66)", class: "cache" }, corps);
+  el.porte = creer("g", { transform: "translate(0 -36)", class: "cache" }, corps);
   placerRobot(0, 0);
 
   dessinerSprite(el.logo, SPRITE_ROB, COULEURS_ROB, 1);
-  el.logo.setAttribute("viewBox", "-7 -8.5 14 17");
+  el.logo.setAttribute("viewBox", "-6 -6 12 12");
 }
 
 function placerRobot(x, y) {
@@ -221,7 +217,7 @@ function placerRobot(x, y) {
 function porter(couleur) {
   el.porte.replaceChildren();
   if (couleur) {
-    dessinCristal(el.porte, couleur, 4);
+    dessinCristal(el.porte, couleur, 3);
     el.porte.classList.remove("cache");
   } else {
     el.porte.classList.add("cache");
