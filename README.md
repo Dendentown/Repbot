@@ -2,18 +2,22 @@
 
 Petit logiciel pour introduire le repérage dans le plan (5e, chapitre 5.17 « Se repérer dans le plan »).
 
-Un robot part de l'origine d'un repère. Les élèves proposent un couple de nombres ( … ; … ) pour l'amener jusqu'au drapeau.
+Rob, le robot, part de sa base au centre du repère. Il doit rapporter à sa base tous les cristaux posés sur le repère,
+**un seul à la fois**. Les élèves lui donnent des couples de nombres ( … ; … ).
 L'application ne dit jamais ce que représentent les deux nombres : c'est aux élèves de le deviner.
 
 ## Utilisation en classe
 
 1. Choisir la grille (de 5 × 5 à 100 × 100 : les axes vont de −n à n).
-2. Cliquer sur un point du repère : le drapeau s'y place.
-3. Écrire le couple proposé par les élèves dans « Déplacement du robot », puis appuyer sur **Go** (ou Entrée).
-4. Le robot avance de façon horizontale avec le premier nombre, puis de façon verticale avec le second.
-   - S'il arrive sur le drapeau : « Bravo ! ».
-   - Sinon : « Réessaye ! », le robot fait demi-tour et revient à l'origine.
+2. Cliquer sur des points du repère pour poser des cristaux (8 au maximum, tous de couleurs différentes).
+   Cliquer sur un cristal le retire. Chaque cristal ajoute une ligne de déplacement.
+3. Écrire les couples proposés par les élèves, puis appuyer sur **Go** (ou Entrée).
+4. Pour chaque ligne, Rob part de la base, avance à l'horizontale avec le premier nombre, puis à la verticale avec le second.
+   - S'il tombe sur un cristal, il le prend et le ramène à la base : la ligne se colore.
+   - Sinon : « Réessaye ! » et il revient à la base les mains vides.
+5. Quand tous les cristaux sont à la base : « Bravo ! ».
 
+Appuyer de nouveau sur **Go** remet les cristaux en place et rejoue toutes les lignes.
 Le bouton ⛶ passe en plein écran pour le vidéoprojecteur. Les nombres décimaux (avec virgule) et négatifs sont acceptés.
 
 ## Lancer
