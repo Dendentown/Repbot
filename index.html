@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repbot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre">
+    <div class="reglages">
+      <label for="taille">Grille</label>
+      <select id="taille">
+        <option value="5">5 × 5</option>
+        <option value="10" selected>10 × 10</option>
+        <option value="20">20 × 20</option>
+        <option value="50">50 × 50</option>
+        <option value="100">100 × 100</option>
+      </select>
+      <button id="plein-ecran" class="discret" type="button" title="Plein écran">⛶</button>
+    </div>
+
+    <form id="commande" class="commande" autocomplete="off">
+      <span class="titre">Déplacement du robot</span>
+      <span class="couple">
+        <span class="parenthese">(</span>
+        <input id="n1" class="nombre" type="text" inputmode="decimal" aria-label="Premier nombre">
+        <span class="pv">;</span>
+        <input id="n2" class="nombre" type="text" inputmode="decimal" aria-label="Second nombre">
+        <span class="parenthese">)</span>
+      </span>
+      <button id="go" class="go" type="submit">Go</button>
+    </form>
+  </header>
+
+  <main class="scene">
+    <svg id="plan" viewBox="0 0 1000 1000" aria-label="Repère avec le robot">
+      <g id="grille"></g>
+      <g id="axes"></g>
+      <g id="graduations"></g>
+      <path id="trace" fill="none"></path>
+      <g id="drapeau" class="cache"></g>
+      <g id="robot"></g>
+    </svg>
+    <div id="message" class="message cache" role="status"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
