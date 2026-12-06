@@ -329,8 +329,6 @@ select:disabled { opacity: 0.5; cursor: wait; }
 
 .cache { display: none; }
 
-.viseur { animation: clignote 1s steps(2) infinite; }
-@keyframes clignote { 50% { opacity: 0.35; } }
 
 #robot.content #robot-corps { animation: saute 0.5s steps(3) 3; }
 @keyframes sautille { 50% { transform: translateY(-2px); } }
@@ -369,5 +367,5 @@ select:disabled { opacity: 0.5; cursor: wait; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viseur, #robot.roule #robot-corps, #robot.content #robot-corps { animation: none; }
+  #robot.roule #robot-corps, #robot.content #robot-corps { animation: none; }
 }

@@ -2,22 +2,22 @@
 
 Petit logiciel pour introduire le repérage dans le plan (5e, chapitre 5.17 « Se repérer dans le plan »).
 
-Rob, une petite roue qui roule avec son visage dedans, part de sa base au centre du repère. Il doit rapporter à sa base tous les cristaux posés sur le repère,
+Rob, une petite roue qui roule avec son visage dedans, part de sa base au centre du repère. Il doit rapporter à sa base tous les joyaux posés sur le repère,
 **un seul à la fois**. Les élèves lui donnent des couples de nombres ( … ; … ).
 L'application ne dit jamais ce que représentent les deux nombres : c'est aux élèves de le deviner.
 
 ## Utilisation en classe
 
 1. Choisir la grille (de 5 × 5 à 100 × 100 : les axes vont de −n à n).
-2. Cliquer sur des points du repère pour poser des cristaux (8 au maximum, tous de couleurs différentes).
-   Cliquer sur un cristal le retire. Chaque cristal ajoute une ligne de déplacement.
+2. Cliquer sur des points du repère pour poser des joyaux (petits losanges de couleurs différentes, 8 au maximum).
+   Cliquer sur un joyau le retire. Chaque cristal ajoute une ligne de déplacement.
 3. Écrire les couples proposés par les élèves, puis appuyer sur **Go** (ou Entrée).
 4. Pour chaque ligne, Rob part de la base, avance à l'horizontale avec le premier nombre, puis à la verticale avec le second.
-   - S'il tombe sur un cristal, il le prend et le ramène à la base : la ligne se colore.
+   - S'il tombe sur un joyau, il le prend et le ramène à la base : la ligne se colore.
    - Sinon : « Réessaye ! » et il revient à la base les mains vides.
-5. Quand tous les cristaux sont à la base : « Bravo ! ».
+5. Quand tous les joyaux sont à la base : « Bravo ! ».
 
-Appuyer de nouveau sur **Go** remet les cristaux en place et rejoue toutes les lignes.
+Appuyer de nouveau sur **Go** remet les joyaux en place et rejoue toutes les lignes.
 Les boutons + / − / ⌂ (ou la molette) zooment sur le repère ; on peut faire glisser la vue quand elle est zoomée.
 Le bouton ⛶ passe en plein écran pour le vidéoprojecteur. Les nombres décimaux (avec virgule) et négatifs sont acceptés.
 

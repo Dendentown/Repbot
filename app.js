@@ -17,15 +17,16 @@ const GRIS = "#8e9bd6";
 const ROUE_R = 24;            // rayon de la roue (unités du repère complet)
 const COULEURS_JETS = ["#38e8ff", "#ff3ea5", "#ffd23f", "#c9d3f2"];
 
-// Un cristal : C = couleur, D = couleur sombre, W = reflet.
+// Un joyau en losange : C = couleur, D = couleur sombre, W = reflet. Son pixel central est sur le point.
 const SPRITE_CRISTAL = [
-  "..KKKKK..",
+  "....K....",
+  "...KWK...",
+  "..KWCCK..",
   ".KWCCCCK.",
-  "KWCCCCCCK",
   "KCCCCCCDK",
   ".KCCCCDK.",
   "..KCCDK..",
-  "...KCK...",
+  "...KDK...",
   "....K....",
 ];
 
@@ -330,14 +331,8 @@ function ajouterObjet(x, y) {
   const couleur = couleurLibre();
   if (!couleur) return; // 8 cristaux au maximum
   const noeud = creer("g", { transform: `translate(${versEcranX(x)} ${versEcranY(y)})` }, el.objets);
-  // Viseur : quatre petits traits sur les lignes de la grille, qui montrent le croisement exact.
-  const viseur = creer("g", { class: "pixels viseur" }, noeud);
-  for (const [x, y, w, h] of [[-32, -2, 12, 4], [20, -2, 12, 4], [-2, -32, 4, 12], [-2, 20, 4, 12]]) {
-    creer("rect", { x, y, width: w, height: h, fill: couleur }, viseur);
-  }
-  // Le cristal, centré pile sur le croisement.
-  dessinCristal(noeud, couleur, 4.5);
-  creer("rect", { x: -2.5, y: -2.5, width: 5, height: 5, fill: "#ffffff", class: "pixels" }, noeud);
+  // Le joyau, centré pile sur le croisement.
+  dessinCristal(noeud, couleur, 3.8);
   etat.objets.push({ x, y, couleur, noeud, ramene: false });
   construireLignes();
 }
@@ -375,7 +370,7 @@ function remettreAZero() {
 function afficherRecolte() {
   el.recolte.replaceChildren();
   for (const o of etat.objets) {
-    const icone = creer("svg", { viewBox: "-20 -18 40 36", class: o.ramene ? "" : "vide" });
+    const icone = creer("svg", { viewBox: "-19 -19 38 38", class: o.ramene ? "" : "vide" });
     dessinCristal(icone, o.ramene ? o.couleur : GRIS);
     el.recolte.appendChild(icone);
   }
@@ -442,7 +437,7 @@ function marquerLigne(ligne, resultat, couleur) {
   ligne.classList.add(resultat);
   if (resultat === "reussie") {
     ligne.style.setProperty("--cristal", couleur);
-    dessinCristal(creer("svg", { viewBox: "-20 -18 40 36" }, marque), couleur);
+    dessinCristal(creer("svg", { viewBox: "-19 -19 38 38" }, marque), couleur);
   } else if (resultat === "ratee") {
     marque.textContent = "✗";
   }
