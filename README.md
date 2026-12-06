@@ -2,7 +2,7 @@
 
 Petit logiciel pour introduire le repérage dans le plan (5e, chapitre 5.17 « Se repérer dans le plan »).
 
-Rob, le robot, part de sa base au centre du repère. Il doit rapporter à sa base tous les cristaux posés sur le repère,
+Rob, une petite roue qui roule avec son visage dedans, part de sa base au centre du repère. Il doit rapporter à sa base tous les cristaux posés sur le repère,
 **un seul à la fois**. Les élèves lui donnent des couples de nombres ( … ; … ).
 L'application ne dit jamais ce que représentent les deux nombres : c'est aux élèves de le deviner.
 

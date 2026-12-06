@@ -13,23 +13,9 @@ const GRIS = "#8e9bd6";
 
 // ---------- sprites en pixels ----------
 
-// Rob : une petite tête sur un châssis à 4 petites roues, symétrique.
-// Chaque lettre est une couleur, le point est transparent.
-const SPRITE_ROB = [
-  ".....YY.....",
-  ".....KK.....",
-  "..KKKKKKKK..",
-  ".KCCCCCCCCK.",
-  ".KCKCCCCKCK.",
-  ".KCKCCCCKCK.",
-  ".KCCCKKCCCK.",
-  "..KKKKKKKK..",
-  "...KDDDDK...",
-  ".KKKKKKKKKK.",
-  "GG.GG..GG.GG",
-  "GG.GG..GG.GG",
-];
-const COULEURS_ROB = { K: NUIT, C: "#38e8ff", D: "#1a8fb5", Y: "#ff3ea5", G: "#c9d3f2" };
+// Rob : une roue qui roule, avec son visage à l'intérieur.
+const ROUE_R = 21;            // rayon de la roue (unités du repère complet)
+const COULEURS_JETS = ["#38e8ff", "#ff3ea5", "#ffd23f", "#c9d3f2"];
 
 // Un cristal : C = couleur, D = couleur sombre, W = reflet.
 const SPRITE_CRISTAL = [
@@ -89,6 +75,8 @@ const el = {
   traces: document.getElementById("traces"),
   objets: document.getElementById("objets"),
   robot: document.getElementById("robot"),
+  particules: document.getElementById("particules"),
+  crampons: null,
   porte: null,
   logo: document.getElementById("logo"),
   taille: document.getElementById("taille"),
@@ -197,21 +185,110 @@ function dessinerBase() {
 
 // ---------- Rob ----------
 
-function dessinerRobot() {
-  el.robot.replaceChildren();
-  creer("rect", { x: -20, y: 21, width: 40, height: 4, fill: "rgba(0,0,0,0.35)", class: "pixels" }, el.robot);
-  const corps = creer("g", { id: "robot-corps" }, el.robot);
-  dessinerSprite(corps, SPRITE_ROB, COULEURS_ROB, 3.5);
-  // Le cristal transporté, au-dessus de la tête.
-  el.porte = creer("g", { transform: "translate(0 -36)", class: "cache" }, corps);
-  placerRobot(0, 0);
-
-  dessinerSprite(el.logo, SPRITE_ROB, COULEURS_ROB, 1);
-  el.logo.setAttribute("viewBox", "-6 -6 12 12");
+// Dessine Rob centré sur (0, 0) et renvoie le groupe des crampons (celui qui tourne).
+function dessinRoue(parent) {
+  creer("circle", { cx: 0, cy: 0, r: ROUE_R, fill: NUIT }, parent);
+  creer("circle", { cx: 0, cy: 0, r: ROUE_R - 2.5, fill: "#3a4590" }, parent);
+  const crampons = creer("g", {}, parent);
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * 2 * Math.PI;
+    creer("rect", {
+      x: Math.cos(a) * (ROUE_R - 4.5) - 2.5,
+      y: Math.sin(a) * (ROUE_R - 4.5) - 2.5,
+      width: 5, height: 5, fill: "#c9d3f2",
+      transform: `rotate(${(a * 180) / Math.PI} ${Math.cos(a) * (ROUE_R - 4.5)} ${Math.sin(a) * (ROUE_R - 4.5)})`,
+    }, crampons);
+  }
+  // le visage, toujours droit
+  creer("circle", { cx: 0, cy: 0, r: ROUE_R - 8, fill: "#38e8ff", stroke: NUIT, "stroke-width": 2.5 }, parent);
+  const visage = creer("g", { class: "pixels" }, parent);
+  for (const s of [-1, 1]) {
+    creer("rect", { x: s === -1 ? -7 : 3, y: -6, width: 4, height: 6, fill: NUIT }, visage);
+    creer("rect", { x: s === -1 ? -6 : 4, y: -5, width: 1.5, height: 1.5, fill: "#ffffff" }, visage);
+  }
+  creer("rect", { x: -4, y: 3, width: 8, height: 2.5, fill: NUIT }, visage);
+  creer("rect", { x: -9, y: 1, width: 3, height: 2, fill: "#ff3ea5" }, visage);
+  creer("rect", { x: 6, y: 1, width: 3, height: 2, fill: "#ff3ea5" }, visage);
+  return crampons;
 }
 
-function placerRobot(x, y) {
-  el.robot.setAttribute("transform", `translate(${versEcranX(x)} ${versEcranY(y)})`);
+function dessinerRobot() {
+  el.robot.replaceChildren();
+  creer("rect", { x: -16, y: ROUE_R + 1, width: 32, height: 4, fill: "rgba(0,0,0,0.4)", class: "pixels" }, el.robot);
+  const corps = creer("g", { id: "robot-corps" }, el.robot);
+  el.crampons = dessinRoue(corps);
+  // Le cristal transporté, au-dessus de la roue.
+  el.porte = creer("g", { transform: `translate(0 ${-ROUE_R - 16})`, class: "cache" }, corps);
+  placerRobot(0, 0);
+
+  el.logo.replaceChildren();
+  dessinRoue(el.logo);
+  el.logo.setAttribute("viewBox", `${-ROUE_R - 1} ${-ROUE_R - 1} ${2 * ROUE_R + 2} ${2 * ROUE_R + 2}`);
+}
+
+let angleRoue = 0;
+let dernierePosition = null;
+
+// Place Rob ; s'il a avancé, la roue tourne d'autant (sens selon la direction).
+function placerRobot(x, y, roule = false) {
+  const sx = versEcranX(x);
+  const sy = versEcranY(y);
+  if (roule && dernierePosition) {
+    const d = (sx - dernierePosition.sx) + (sy - dernierePosition.sy);
+    angleRoue += (d / (ROUE_R - 4.5)) * (180 / Math.PI);
+    el.crampons.setAttribute("transform", `rotate(${angleRoue})`);
+  }
+  dernierePosition = { sx, sy };
+  el.robot.setAttribute("transform", `translate(${sx} ${sy})`);
+}
+
+// ---------- petits jets de cubes derrière Rob ----------
+
+const jets = [];
+let boucleJets = false;
+
+function lancerJets(sx, sy, dirX, dirY, n) {
+  for (let k = 0; k < n; k++) {
+    const vitesse = 70 + Math.random() * 90;
+    const ecart = (Math.random() - 0.5) * 140;
+    const taille = 4 + Math.random() * 4;
+    const noeud = creer("rect", {
+      width: taille, height: taille,
+      fill: COULEURS_JETS[Math.floor(Math.random() * COULEURS_JETS.length)],
+      class: "pixels",
+    }, el.particules);
+    jets.push({
+      noeud, taille,
+      x: sx - dirX * (ROUE_R - 4) + (dirY !== 0 ? (Math.random() - 0.5) * 16 : 0),
+      y: sy - dirY * (ROUE_R - 4) + (dirX !== 0 ? ROUE_R - 4 : 0),
+      vx: -dirX * vitesse + (dirY !== 0 ? ecart : ecart * 0.3),
+      vy: -dirY * vitesse + (dirX !== 0 ? -40 - Math.random() * 60 : ecart * 0.3),
+      vie: 0, duree: 400 + Math.random() * 350,
+    });
+  }
+  if (!boucleJets) {
+    boucleJets = true;
+    let avant = performance.now();
+    const etape = (maintenant) => {
+      const dt = Math.min(50, maintenant - avant) / 1000;
+      avant = maintenant;
+      for (let k = jets.length - 1; k >= 0; k--) {
+        const j = jets[k];
+        j.vie += dt * 1000;
+        if (j.vie >= j.duree) { j.noeud.remove(); jets.splice(k, 1); continue; }
+        j.vy += 260 * dt; // petite retombée
+        j.x += j.vx * dt;
+        j.y += j.vy * dt;
+        const reste = 1 - j.vie / j.duree;
+        j.noeud.setAttribute("x", j.x - j.taille / 2);
+        j.noeud.setAttribute("y", j.y - j.taille / 2);
+        j.noeud.setAttribute("opacity", reste.toFixed(2));
+      }
+      if (jets.length) requestAnimationFrame(etape);
+      else boucleJets = false;
+    };
+    requestAnimationFrame(etape);
+  }
 }
 
 function porter(couleur) {
@@ -433,14 +510,23 @@ function deplacer(de, vers, trace = null, avant = null) {
   // Durée selon la longueur à l'écran, entre 0,5 s et 2,5 s.
   const duree = Math.min(2500, Math.max(500, distance * unite() * 2.8));
 
+  // Direction du mouvement à l'écran (pour les jets de cubes).
+  const dirX = Math.sign(vers.x - de.x);
+  const dirY = -Math.sign(vers.y - de.y);
+
   return new Promise((resolve) => {
     const debut = performance.now();
+    let dernierJet = 0;
     function etape(maintenant) {
       const t = Math.min(1, (maintenant - debut) / duree);
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const x = de.x + (vers.x - de.x) * e;
       const y = de.y + (vers.y - de.y) * e;
-      placerRobot(x, y);
+      placerRobot(x, y, true);
+      if (maintenant - dernierJet > 45 && t > 0.03 && t < 0.97) {
+        dernierJet = maintenant;
+        lancerJets(versEcranX(x), versEcranY(y), dirX, dirY, 3);
+      }
       if (trace) {
         trace.setAttribute("d", [...avant, { x, y }]
           .map((p, k) => `${k === 0 ? "M" : "L"} ${versEcranX(p.x)} ${versEcranY(p.y)}`)

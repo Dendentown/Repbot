@@ -332,7 +332,6 @@ select:disabled { opacity: 0.5; cursor: wait; }
 .flotte { animation: flotte 1.2s steps(2) infinite; }
 @keyframes flotte { 50% { transform: translateY(-6px); } }
 
-#robot.roule #robot-corps { animation: sautille 0.3s steps(2) infinite; }
 #robot.content #robot-corps { animation: saute 0.5s steps(3) 3; }
 @keyframes sautille { 50% { transform: translateY(-2px); } }
 @keyframes saute { 50% { transform: translateY(-10px); } }
