@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Raphay DEV</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f151d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raphay DEV">
+<style>
+html, body { margin: 0; height: 100%; background: #0f151d; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+iframe { flex: 1; min-height: 0; border: 0; width: 100%; display: block; }
+#inst { display: none; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px; background: #D83020; color: #fff; font: 700 15px system-ui, sans-serif; }
+#inst.on { display: flex; }
+#inst button { font: inherit; border: 0; border-radius: 99px; padding: 8px 18px; background: #fff; color: #A01808; cursor: pointer; }
+#inst #non { background: transparent; color: #fff; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div id="inst"><span>Raphay DEV</span><button id="oui" type="button">Installer</button><button id="non" type="button" aria-label="Plus tard">✕</button></div>
+<iframe id="jeu" allow="autoplay; fullscreen; clipboard-write; microphone; screen-wake-lock; gamepad" title="Raphay DEV"></iframe>
+<script>
+// Coquille d'une version développeur : elle affiche le vrai jeu en mode dev, à une adresse qu'aucune
+// application normale ne couvre. C'est ce qui permet à Android d'installer les deux côte à côte.
+const f = document.getElementById('jeu'), bar = document.getElementById('inst'); let ask = null;
+const donne = () => { try { const w = f.contentWindow; if (ask) { w.__installEvt = ask; if (w.opInstall) w.opInstall(ask); } } catch (e) {} };      // le bouton « Installer » du jeu marche aussi
+f.src = '/Raphay/index.html?dev' + (location.search ? '&' + location.search.slice(1) : '');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; bar.classList.add('on'); donne(); });
+addEventListener('appinstalled', () => bar.classList.remove('on'));
+document.getElementById('oui').onclick = () => { if (!ask) return; const a = ask; ask = null; bar.classList.remove('on'); a.prompt(); };
+document.getElementById('non').onclick = () => bar.classList.remove('on');
+f.addEventListener('load', () => { donne(); try { f.contentWindow.focus(); } catch (e) {} });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
+</script>
+</body>
+</html>

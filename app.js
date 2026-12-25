@@ -805,3 +805,25 @@ function demarrer() {
 }
 
 demarrer();
+
+// ---------- version DEV (dev/repbot/) : place des joyaux au hasard et écrit les bons couples ----------
+if (top === self && /[?&]dev\b/.test(location.search) && /^http/.test(location.protocol)) location.replace('/Repbot/dev/repbot/');
+if (/[?&]dev\b/.test(location.search)) {
+  document.querySelector(".marque span").append(" DEV");
+  const bouton = document.createElement("button");
+  bouton.type = "button"; bouton.className = "discret"; bouton.id = "dev-solution"; bouton.textContent = "Solution";
+  el.effacer.before(bouton);
+  bouton.addEventListener("click", () => {
+    if (etat.enCours) return;
+    remettreAZero();
+    const pas = etat.demi ? 0.5 : 1, tirer = () => Math.round((Math.random() * 2 - 1) * etat.n / pas) * pas;
+    if (!etat.objets.length) while (etat.objets.length < 4) {
+      const x = tirer(), y = tirer();
+      if ((x || y) && !etat.objets.some((o) => o.x === x && o.y === y)) ajouterObjet(x, y);
+    }
+    el.lignes.querySelectorAll(".ligne").forEach((ligne, i) => {
+      ligne.querySelector(".n1").value = String(etat.objets[i].x).replace(".", ",");
+      ligne.querySelector(".n2").value = String(etat.objets[i].y).replace(".", ",");
+    });
+  });
+}
