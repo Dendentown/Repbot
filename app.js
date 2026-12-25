@@ -806,8 +806,8 @@ function demarrer() {
 
 demarrer();
 
-// ---------- version DEV (dev/repbot/) : place des joyaux au hasard et écrit les bons couples ----------
-if (top === self && /[?&]dev\b/.test(location.search) && /^http/.test(location.protocol)) location.replace('/Repbot/dev/repbot/');
+// ---------- version DEV (dev/) : place des joyaux au hasard et écrit les bons couples ----------
+if (top === self && /[?&]dev\b/.test(location.search) && /^http/.test(location.protocol)) location.replace('dev/');
 if (/[?&]dev\b/.test(location.search)) {
   document.querySelector(".marque span").append(" DEV");
   const bouton = document.createElement("button");

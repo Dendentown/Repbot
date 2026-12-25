@@ -1,14 +1,14 @@
 {
- "id": "/Repbot/dev/alea/",
- "name": "Alea DEV",
- "short_name": "Alea DEV",
+ "id": "/Repbot/",
+ "name": "Repbot",
+ "short_name": "Repbot",
  "lang": "fr",
  "display": "standalone",
  "orientation": "any",
- "start_url": "/Repbot/dev/alea/",
- "scope": "/Repbot/dev/alea/",
- "background_color": "#141a2c",
- "theme_color": "#141a2c",
+ "start_url": "index.html",
+ "scope": "index.html",
+ "background_color": "#0b0d26",
+ "theme_color": "#0b0d26",
  "icons": [
   {
    "src": "icon-192.png",

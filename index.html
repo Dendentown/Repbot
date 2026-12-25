@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Repbot</title>
+<script>if (top === self && /^http/.test(location.protocol) && /\/$/.test(location.pathname)) history.replaceState(null, '', 'index.html' + location.search + location.hash);</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,6 +29,7 @@
       </label>
       <button id="demi" class="discret" type="button" aria-pressed="false" title="Ajouter les lignes des demi-unités">+ 0,5</button>
       <button id="effacer" class="discret" type="button">Effacer les joyaux</button>
+      <button id="installer" class="discret" type="button" title="Installer Repbot" hidden>⤓ Installer</button>
       <button id="plein-ecran" class="discret" type="button" title="Plein écran">⛶</button>
     </div>
   </header>
@@ -61,5 +66,12 @@
   </main>
 
   <script src="app.js"></script>
+<script>
+// installer l'application : le bouton n'apparaît que si le navigateur le propose
+(() => { const b = document.getElementById("installer"); let ask = null; if (top !== self) return;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; b.hidden = false; });
+  addEventListener("appinstalled", () => { b.hidden = true; });
+  b.addEventListener("click", () => { if (!ask) return; const a = ask; ask = null; b.hidden = true; a.prompt(); }); })();
+</script>
 </body>
 </html>

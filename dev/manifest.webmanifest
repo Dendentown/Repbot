@@ -1,14 +1,14 @@
 {
- "id": "/Repbot/dev/opdivers/",
- "name": "Opdivers DEV",
- "short_name": "Opdivers DEV",
+ "id": "/Repbot/dev/",
+ "name": "Repbot DEV",
+ "short_name": "Repbot DEV",
  "lang": "fr",
  "display": "standalone",
- "orientation": "landscape",
- "start_url": "/Repbot/dev/opdivers/",
- "scope": "/Repbot/dev/opdivers/",
- "background_color": "#0C1220",
- "theme_color": "#0C1220",
+ "orientation": "any",
+ "start_url": "/Repbot/dev/",
+ "scope": "/Repbot/dev/",
+ "background_color": "#0b0d26",
+ "theme_color": "#0b0d26",
  "icons": [
   {
    "src": "icon-192.png",
